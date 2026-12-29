@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Q Me</title>
+<meta name="claude:search" content="Q Me is an AI chat assistant on a black starfield. Type or speak in many languages and hear replies read aloud.">
+<style>
+:root{color-scheme:dark;--card:rgba(14,18,26,.86);--ink:#eef3f8;--dim:#93a1b3;--line:#263042;--acc:#f2a81d;--mine:#16323a;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#000;color:var(--ink);font:16px/1.7 system-ui,"Segoe UI",Roboto,"Noto Sans","Noto Nastaliq Urdu",sans-serif;overflow:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%}
+.shell{position:relative;display:flex;height:100%}
+aside{width:190px;flex:none;border-right:1px solid var(--line);background:rgba(0,0,0,.5);padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+aside svg{width:96px;height:96px}
+aside b{font-size:26px}
+#who{color:var(--acc);font-weight:600;overflow-wrap:anywhere}
+.app{flex:1;min-width:0;display:flex;flex-direction:column}
+header,footer{display:flex;gap:8px;padding:10px 14px;background:rgba(0,0,0,.45)}
+header{flex-wrap:wrap;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);align-items:flex-end}
+main{flex:1;overflow-y:auto;padding:14px}
+.col,main>*{max-width:760px;margin-inline:auto}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px;padding:8px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:start}
+.user{background:var(--mine)}
+button,textarea,select,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+button{padding:5px 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc)}
+select{font-size:14px;padding:5px;max-width:150px}
+textarea{flex:1;min-width:0;resize:none;padding:10px 12px}
+.main,[aria-pressed="true"]{background:var(--acc);color:#101820;font-weight:600}
+#mic.rec{box-shadow:0 0 0 5px rgba(242,168,29,.4)}
+#empty{text-align:center;padding-top:8vh}
+#empty h2{font-size:28px;margin:0 0 6px}
+#empty p{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+dialog{background:#0c1118;color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,380px)}
+dialog label{display:block;margin-top:10px;color:var(--dim)}
+dialog input{width:100%;padding:8px 12px}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:flex-end}
+#er{color:#ff9d8a;min-height:24px}
+@media(max-width:640px){.shell{flex-direction:column}aside{width:auto;flex-direction:row;padding:8px 14px;border-right:0;border-bottom:1px solid var(--line)}aside svg{width:36px;height:36px}aside b{font-size:20px}#who{margin-left:auto}.app{min-height:0}}
+aside{width:240px;align-items:stretch;text-align:start;gap:4px;padding:12px;overflow:hidden;background:rgba(20,20,20,.94)}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+aside .brand svg{width:40px;height:40px}
+.nav button,#list button{display:block;width:100%;text-align:start;border:0;background:none}
+.nav button:hover,#list button:hover{background:#2b2b2b}
+#list{flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--line)}
+#list button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#who{border-top:1px solid var(--line);padding-top:8px;margin:0}
+.msg a,#apps a{color:var(--acc)}
+.msg img{display:block;max-width:220px;border-radius:8px}
+@media(max-width:640px){aside{width:auto;flex-direction:column;max-height:34%;padding:8px}.brand{margin:0}.nav{display:flex;overflow-x:auto;flex:none}.nav button{white-space:nowrap}#list,#who{display:none}aside b{font-size:20px}}
+aside{width:272px;background:#1f1f1e;border-color:#333;gap:2px;font-size:15px}
+.nav button{display:flex;gap:12px;align-items:center;padding:6px 10px;border-radius:8px;white-space:nowrap}
+aside .nav svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.head{color:var(--dim);font-size:13px;padding:12px 10px 4px}
+#list{border:0}
+#list button{flex:none;padding:5px 10px;border-radius:8px}
+#list button::before{content:"○";color:var(--dim);margin-inline-end:10px;font-size:11px}
+#list button.on{background:#333}
+#who{display:flex;gap:10px;align-items:center;color:var(--ink);padding:10px 6px 0}
+#who i{width:30px;height:30px;border-radius:50%;background:#d6336c;display:grid;place-items:center;font-style:normal;flex:none}
+@media(max-width:640px){aside{width:auto;max-height:45%}#list{display:block}.head{display:none}}
+footer,footer:focus-within{margin:0 auto 12px;width:calc(100% - 24px);max-width:760px;background:#2c2c2a;border:1px solid #454540;border-radius:18px;padding:6px 8px;gap:2px}
+footer textarea{border:0;background:none;outline:0;min-height:36px;max-height:160px;padding:5px 8px;field-sizing:content}
+footer button{border:0;background:none;width:36px;height:36px;padding:0;display:grid;place-items:center;flex:none;border-radius:8px}
+footer textarea:focus-visible{outline:0}
+footer button:hover{background:#3d3d3a}
+footer svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#clocks{display:flex;gap:6px;flex-wrap:wrap;margin-inline-end:auto}
+#clocks button{font-size:13px}
+.code{white-space:normal;border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden;background:#0b0e13;text-align:left}
+.code>div{display:flex;gap:8px;align-items:center;padding:4px 10px;font-size:13px;color:var(--dim)}
+.code>div span{margin-right:auto}
+.code pre{margin:0;padding:10px;overflow:auto;max-height:340px;font:13px/1.5 Consolas,monospace;white-space:pre;color:var(--ink)}
+.code iframe{width:100%;height:420px;border:0;background:#fff;display:block}
+footer button#mic.rec{background:#c0392b;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="shell">
+<aside>
+<div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Q Me logo"><rect width="64" height="64" rx="16" fill="#102f30"/><circle cx="30" cy="30" r="16" fill="none" stroke="#fff" stroke-width="7"/><path d="M36 36L51 51" stroke="#f2a81d" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="30" r="4" fill="#f2a81d"/></svg><b>Q Me</b></div>
+<div class="nav"><button data-a="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New</button><button data-a="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg>Search</button><button data-a="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14 5l5 15"/></svg>Your library</button><button data-a="code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg>Code</button><button data-a="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2 6-6 2 2-6z"/></svg>Explore</button><button data-a="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>Google apps</button></div>
+<div class="head">Chats and tasks</div>
+<div id="list"></div><span id="who"></span>
+</aside>
+<div class="app">
+<header>
+<select id="lang" aria-label="Language"><option value="">Auto language</option></select>
+<select id="voice" aria-label="Voice"><option value="">Best voice</option><option value="off">Voice off</option></select>
+<button id="auth">Log in</button><button id="new">New chat</button>
+</header>
+<main id="log" aria-live="polite"></main>
+<footer>
+<button id="plus" aria-label="Add photo or screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input id="file" type="file" accept="image/*" hidden>
+<textarea id="q" rows="1" dir="auto" placeholder="Write a message…" aria-label="Message"></textarea>
+<button id="mic" aria-label="Speak to type" title="Speak to type"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
+<button id="send" aria-label="Send or stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+</footer>
+</div>
+</div>
+<dialog id="kdlg"><form id="kform">
+<h2>Gemini API key</h2>
+<label>Paste your key here<input id="kin" type="password" autocomplete="off" spellcheck="false"></label>
+<div id="kmsg" style="color:var(--dim);font-size:14px;margin-top:8px">Get a free key at aistudio.google.com/apikey. It is saved only in this browser.</div>
+<div class="row"><button type="button" id="kcx">Cancel</button><button class="main" id="ksave">Save key</button></div>
+</form></dialog>
+<dialog id="apps"><h2>Google apps</h2><p><a href="https://www.google.com" target="_blank" rel="noopener">Search</a> — finds things on the web</p><p><a href="https://mail.google.com" target="_blank" rel="noopener">Gmail</a> — email</p><p><a href="https://drive.google.com" target="_blank" rel="noopener">Drive</a> — stores and shares files</p><p><a href="https://docs.google.com" target="_blank" rel="noopener">Docs</a> — write documents</p><p><a href="https://sheets.google.com" target="_blank" rel="noopener">Sheets</a> — spreadsheets</p><p><a href="https://slides.google.com" target="_blank" rel="noopener">Slides</a> — presentations</p><p><a href="https://maps.google.com" target="_blank" rel="noopener">Maps</a> — places and directions</p><p><a href="https://www.youtube.com" target="_blank" rel="noopener">YouTube</a> — watch and upload videos</p><p><a href="https://photos.google.com" target="_blank" rel="noopener">Photos</a> — saves your photos</p><p><a href="https://calendar.google.com" target="_blank" rel="noopener">Calendar</a> — plans and reminders</p><p><a href="https://meet.google.com" target="_blank" rel="noopener">Meet</a> — video calls</p><p><a href="https://translate.google.com" target="_blank" rel="noopener">Translate</a> — translates languages</p><p><a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a> — Google AI assistant</p><p><a href="https://labs.google/flow" target="_blank" rel="noopener">Flow</a> — makes AI videos</p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="dlg"><form id="form">
+<h2 id="dt">Log in</h2>
+<label id="nl">Your name<input id="nm" autocomplete="name" maxlength="40"></label>
+<label>Email<input id="em" type="email" autocomplete="email" required></label>
+<label>Password<input id="pw" type="password" minlength="6" required></label>
+<div id="er" role="alert"></div>
+<div class="row"><button type="button" id="sw">Create account</button><button type="button" id="cx">Cancel</button><button class="main" id="go">Log in</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const log=$('log'),q=$('q'),send=$('send'),lang=$('lang'),voice=$('voice');
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+(function(){
+  const c=$('stars'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w,h,S;
+  const star=()=>({x:(Math.random()-.5)*w,y:(Math.random()-.5)*h,z:Math.random()*w+1});
+  function size(){w=c.width=innerWidth;h=c.height=innerHeight;S=Array.from({length:Math.round(w*h/6000)},star)}
+  function frame(){
+    x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';
+    for(const s of S){
+      if(!still){s.z-=1.6;if(s.z<=1)Object.assign(s,star(),{z:w})}
+      const k=128/s.z,d=Math.max(0,1-s.z/w);
+      x.globalAlpha=Math.min(1,d+.15);x.beginPath();x.arc(s.x*k+w/2,s.y*k+h/2,d*2.2+.2,0,6.283);x.fill();
+    }
+    x.globalAlpha=1;if(!still)requestAnimationFrame(frame);
+  }
+  addEventListener('resize',()=>{size();if(still)frame()});size();frame();
+})();
+
+const codes='en-US ur-PK pa-IN hi-IN sd-PK ps-AF ar-SA fa-IR bn-BD ta-IN te-IN mr-IN gu-IN ml-IN kn-IN ne-NP si-LK es-ES fr-FR de-DE it-IT pt-BR nl-NL sv-SE nb-NO da-DK fi-FI pl-PL cs-CZ ro-RO hu-HU el-GR uk-UA ru-RU tr-TR he-IL sw-KE am-ET zu-ZA id-ID ms-MY fil-PH vi-VN th-TH my-MM km-KH zh-CN zh-HK ja-JP ko-KR'.split(' ');
+const names=new Intl.DisplayNames(['en'],{type:'language'});
+codes.forEach(c=>lang.add(new Option(names.of(c),c)));
+
+const enc=new TextEncoder();
+async function hash(pw,salt){
+  const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256);
+  return Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
+}
+let user=store.get('qme_session',null),signup=false,chat=[],ctl=null,sample=null,ready=false;
+const dlg=$('dlg');
+const key=()=>'qme_chat_'+(user?user.email:'guest');
+function paint(){{const n=user?user.name:'Guest',av=document.createElement('i');av.textContent=n[0].toUpperCase();$('who').replaceChildren(av,n)};$('auth').textContent=user?'Log out':'Log in'}
+function load(){chat=store.get(key(),[]);cur=store.get(key()+'_id',0);paint();draw();if(chat.length&&!store.get(listKey(),[]).length)save();else showList()}
+function mode(s){signup=s;$('dt').textContent=$('go').textContent=s?'Create account':'Log in';$('sw').textContent=s?'I have an account':'Create account';$('nl').hidden=!s;$('er').textContent=''}
+$('auth').onclick=()=>{
+  if(ctl)return;
+  if(user){stopSpeak();user=null;store.set('qme_session',null);load();return}
+  mode(false);dlg.showModal();
+};
+$('sw').onclick=()=>mode(!signup);
+$('cx').onclick=()=>dlg.close();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const em=$('em').value.trim().toLowerCase(),pw=$('pw').value,nm=$('nm').value.trim();
+  const users=store.get('qme_users',{});
+  if(signup){
+    if(users[em]){$('er').textContent='This email already has an account. Log in instead.';return}
+    if(!nm){$('er').textContent='Enter your name.';return}
+    const salt=crypto.getRandomValues(new Uint32Array(4)).join('-');
+    users[em]={name:nm,salt,hash:await hash(pw,salt)};store.set('qme_users',users);
+  }else{
+    const u=users[em];
+    if(!u||u.hash!==await hash(pw,u.salt)){$('er').textContent='Email or password is wrong.';return}
+  }
+  user={email:em,name:users[em].name};store.set('qme_session',user);
+  dlg.close();$('pw').value='';load();
+};
+
+function linkify(el,t){t.split(/(https?:\/\/[^\s<>"'`]+)/).forEach((p,i)=>{
+  if(!(i%2))return el.append(p);
+  let u=p;while(/[.,!?;:*\]۔،।。]$/.test(u)||(u.endsWith(')')&&u.split('(').length<u.split(')').length))u=u.slice(0,-1);
+  const a=document.createElement('a');a.href=a.textContent=u;a.target='_blank';a.rel='noopener';el.append(a,p.slice(u.length));
+})}
+function codeBox(el,lang,src){
+  const make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+  const box=make('div',''),bar=make('div',''),copy=make('button','Copy');box.className='code';box.dir='ltr';
+  copy.onclick=()=>navigator.clipboard.writeText(src).then(()=>copy.textContent='Copied',()=>copy.textContent='Select the code to copy');
+  bar.append(make('span',lang||'code'),copy);
+  if(/^html?$/i.test(lang)||/^\s*(<!doctype html|<html)/i.test(src)){
+    const run=make('button','▶ Run');
+    run.onclick=()=>{const old=box.querySelector('iframe');if(old){old.remove();run.textContent='▶ Run';return}
+      const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.srcdoc=src;box.append(f);run.textContent='Close';f.focus()};
+    bar.append(run);
+  }
+  box.append(bar,make('pre',src));el.append(box);
+}
+function fill(el,text){
+  el.textContent='';
+  const p=text.split(/^[ \t]*```([\w+#.-]*)[^\n]*\n([\s\S]*?)(?:^[ \t]*```[ \t]*$|(?![\s\S]))/m);
+  for(let i=0;i<p.length;i+=3){linkify(el,p[i]);if(i+2<p.length)codeBox(el,p[i+1],p[i+2])}
+}
+function picture(d,url){
+  d.textContent='Making your picture… (can take up to a minute)';
+  const base=url.split('?')[0],seed=(url.match(/seed=(\d+)/)||[,'1'])[1];
+  const models=['zimage','flux','klein'];
+  const a=document.createElement('a');a.target='_blank';a.rel='noopener';
+  let n=0;
+  (function next(){
+    const u=base+'?model='+models[n]+'&width=1024&height=1024&nologo=true&enhance=true&seed='+seed;
+    const m=new Image();m.alt='AI generated picture';m.style.maxWidth='100%';
+    m.onload=()=>{a.href=u;a.textContent='Open / save picture';d.textContent='';d.append(m,a);log.scrollTop=log.scrollHeight};
+    m.onerror=()=>{
+      if(++n<models.length){d.textContent='Trying another model…';setTimeout(next,n*4000);return}
+      a.href=base;a.textContent='try this link';d.textContent='Picture not made. The free service is busy. Wait a minute, then ';d.append(a);
+    };
+    m.src=u;
+  })();
+}
+const wantsPic=t=>/^\/image\s/i.test(t)||(!/\b(code|website|web ?page|app|game|html|css|python|script|how|why)\b|کوڈ|कोड/i.test(t)&&/\b(make|create|generate|draw)\b.{0,40}\b(image|picture|photo|logo|poster)\b|(تصویر|पिक्चर|तस्वीर|tasveer|picture).{0,30}(بنا|बना|bana)/i.test(t));
+function bubble(role,text,img){const d=document.createElement('div');d.className='msg '+role;d.dir='auto';fill(d,text);if(role==='assistant'&&text.startsWith('https://image.pollinations.ai/'))picture(d,text);
+  if(img){const m=new Image();m.src='data:image/jpeg;base64,'+img;d.append(m)}log.append(d);log.scrollTop=log.scrollHeight;return d}
+function draw(){
+  log.textContent='';
+  if(chat.length){chat.forEach(m=>bubble(m.role,m.content,m.img));return}
+  const e=document.createElement('div');e.id='empty';
+  e.innerHTML='<h2 dir="auto"></h2><p>Ask in any language. Type, or tap the mic and speak.</p><div class="chips"></div>';
+  e.querySelector('h2').textContent=user?'Hello, '+user.name+'.':'Hello, I am Q Me.';
+  ['Write an email to a client','Give me graphic design ideas','Explain lead generation','Tell me about Pakistan'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{q.value=t;ask()};e.querySelector('.chips').append(b)});
+  log.append(e);
+}
+const PLACES=[['Pakistan','Asia/Karachi'],['India','Asia/Kolkata'],['Japan','Asia/Tokyo']];
+const timeIn=(z,o={hour:'2-digit',minute:'2-digit'})=>new Date().toLocaleString('en-GB',{timeZone:z,...o});
+function rules(){
+  return 'Current time: '+PLACES.map(([n,z])=>n+' '+timeIn(z,{dateStyle:'full',timeStyle:'short'})).join('; ')+'. '+'You are Q Me, a friendly, honest AI assistant. Reply in the same language and script the user uses'+(lang.value?', or in '+names.of(lang.value)+' if unclear':'')+'. Write plain text without Markdown, except that all code goes in ``` fences with the language name. You can write code in any language; for a game or web page give one complete self-contained HTML file. Never invent a video or page address: for YouTube give https://www.youtube.com/results?search_query=words+here and for the web https://www.google.com/search?q=words+here. When asked about an app or website, say what it does and give its full official https link. You cannot make videos; for videos write a prompt and point to https://labs.google/flow. If unsure of a fact, say so.'+(user?' The user\'s name is '+user.name+'.':'');
+}
+async function ask(){
+  if(ctl){ctl.abort();return}
+  stopSpeak();
+  const text=q.value.trim()||(pic?'What is in this picture?':'');if(!text)return;
+  if(!sample){bubble('assistant',ready?'AI is not available here. Open this page while signed in on claude.ai.':'AI is still loading. Send again in a few seconds.');return}
+  if(!chat.length)log.textContent='';
+  const img=pic;setPic(null);
+  chat.push({role:'user',content:text,img});bubble('user',text,img);q.value='';
+  const out=bubble('assistant','Reading your message…');
+  if(!img&&wantsPic(text)){
+    ctl=new AbortController();busy(true);
+    let p=text.replace(/^\/image\s+/i,'');
+    try{p=(await sample([{role:'user',content:'Turn this request into one detailed English image prompt (subject, setting, lighting, style, camera, high detail, sharp focus, 60 words max). Reply with the prompt only: '+p}],{signal:ctl.signal,onText:()=>{},web:false})).text}catch(e){}
+    if(!ctl.signal.aborted){
+      const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p.slice(0,400)).replace(/[()]/g,c=>c==='('?'%28':'%29')+'?seed='+Date.now()%100000;
+      picture(out,url);chat.push({role:'assistant',content:url});save();
+    }else{chat.pop();q.value=text;draw()}
+    ctl=null;busy(false);return;
+  }
+  ctl=new AbortController();busy(true);
+  const hist=chat.slice(-20).map(m=>({...m}));
+  while(hist[0].role!=='user')hist.shift();
+  hist[0].content=rules()+'\n\n'+hist[0].content;
+  let got='';
+  try{
+    const r=await sample(hist,{cache:false,signal:ctl.signal,asked:text,onText:({text})=>{got=text;out.textContent=text;log.scrollTop=log.scrollHeight}});
+    fill(out,r.text);chat.push({role:'assistant',content:r.text});speak(r.text);
+  }catch(err){
+    if(ctl.signal.aborted&&got){fill(out,got);chat.push({role:'assistant',content:got})}else{
+    chat.pop();q.value=text;setPic(img);
+    out.textContent=ctl.signal.aborted?'Stopped.':err.text||(err.code==='rate_limited'?'Free limit reached. Try again later.':(/claude/.test(location.hostname+location.ancestorOrigins?.[0])||location.protocol==='about:'?'This preview blocks the internet. Download the file and open it in Chrome.':'Could not reach Google ('+(err.name||'Error')+': '+(err.message||'unknown')+'). Check your internet, VPN or ad blocker.'));
+    }
+  }
+  ctl=null;busy(false);save();
+}
+send.onclick=ask;
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!ctl)ask()}};
+$('new').onclick=()=>{if(ctl)return;stopSpeak();chat=[];cur=0;save();draw()};
+
+const synth=window.speechSynthesis;
+let voiceHook=null;
+const good=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google|online/i.test(v.name)?1:0;
+function listVoices(){
+  if(!synth)return;
+  const keep=voice.value;voice.length=2;
+  synth.getVoices().filter(v=>!lang.value||v.lang.slice(0,2)===lang.value.slice(0,2)).forEach(v=>voice.add(new Option(v.name,v.name)));
+  voice.value=keep;if(voice.selectedIndex<0)voice.value='';
+}
+if(synth){synth.onvoiceschanged=listVoices;listVoices()}
+lang.onchange=listVoices;
+function detect(t){
+  const m=[[/[ٹڈڑںھہے]/,'ur'],[/[\u0600-\u06FF]/,'ar'],[/[\u0900-\u097F]/,'hi'],[/[\u0A00-\u0A7F]/,'pa'],[/[\u0980-\u09FF]/,'bn'],[/[\u3040-\u30FF]/,'ja'],[/[\u4E00-\u9FFF]/,'zh'],[/[\uAC00-\uD7AF]/,'ko'],[/[\u0400-\u04FF]/,'ru']].find(p=>p[0].test(t));
+  return m?m[1]:(lang.value||'en').slice(0,2);
+}
+function stopSpeak(){if(synth)synth.cancel()}
+function speak(text){
+  if(voice.value==='off'||!text)return;
+  text=text.split('\n\nSources:')[0].replace(/```[\s\S]*?(```|$)/g,' ').replace(/https?:\/\/\S+/g,'');
+  if(voiceHook){voiceHook(text);return}
+  if(!synth)return;
+  stopSpeak();
+  const all=synth.getVoices(),base=detect(text);
+  const v=all.find(v=>v.name===voice.value)||all.filter(v=>v.lang.toLowerCase().startsWith(base)).sort((a,b)=>good(b)-good(a))[0];
+  /* short pieces, because some browsers cut off long speech */
+  (text.match(/[^.!?۔।。\n]+[.!?۔।。]*/g)||[text]).forEach(part=>{
+    const u=new SpeechSynthesisUtterance(part);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang=base;
+    synth.speak(u);
+  });
+}
+/* Own voice module: QMe.setVoice(async text => { play audio }) */
+window.QMe={setVoice(fn){voiceHook=typeof fn==='function'?fn:null}};
+voice.onchange=stopSpeak;
+const mic=$('mic');
+let rec=null;
+async function toWav(blob){
+  const ac=new AudioContext(),buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*16000),16000),src=off.createBufferSource();
+  src.buffer=buf;src.connect(off.destination);src.start();
+  const d=(await off.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+d.length*2));
+  const word=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  word(0,'RIFF');v.setUint32(4,36+d.length*2,true);word(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);word(36,'data');v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  let bin='';new Uint8Array(v.buffer).forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin);
+}
+async function writeDown(blob){
+  mic.disabled=true;q.placeholder='Writing what you said…';
+  try{
+    const audio=await toWav(blob);
+    const hint=lang.value?' The speaker is probably using '+names.of(lang.value)+'.':' Write Urdu or Hindustani in Urdu script.';
+    const r=await gemini([{role:'user',content:'Write down exactly what is said in this recording, in its own language.'+hint+' Reply with the spoken words only. If there is no speech, reply with a single dash.',audio}],{signal:AbortSignal.timeout(30000),onText:()=>{},web:false});
+    const t=r.text.trim();
+    if(t==='-')bubble('assistant','I did not hear any words. Tap the mic and try again.');
+    else{q.value=(q.value?q.value+' ':'')+t;q.focus()}
+  }catch(e){bubble('assistant',e.text||'Your voice could not be written down. Check your internet and try again.')}
+  mic.disabled=false;q.placeholder='Write a message…';
+}
+mic.onclick=async()=>{
+  if(rec){rec.stop();return}
+  stopSpeak();
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){bubble('assistant',e.name==='NotFoundError'?'No microphone was found on this device.':'The microphone is blocked. Click the icon at the left of the address bar, allow the microphone, then try again.');return}
+  if(rec){stream.getTracks().forEach(t=>t.stop());return}
+  const parts=[],r=rec=new MediaRecorder(stream),limit=setTimeout(()=>r.state==='recording'&&r.stop(),60000);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=()=>{clearTimeout(limit);stream.getTracks().forEach(t=>t.stop());rec=null;mic.classList.remove('rec');writeDown(new Blob(parts,{type:r.mimeType}))};
+  r.start();mic.classList.add('rec');q.placeholder='Listening… tap the mic again to finish';
+};
+
+const BUILTIN='';
+function setKey(){$('kin').value=store.get('qme_key','');$('kdlg').showModal()}
+$('kcx').onclick=()=>$('kdlg').close();
+$('kform').onsubmit=e=>{e.preventDefault();store.set('qme_key',$('kin').value.trim());$('kin').value='';$('kdlg').close()};
+const dead=new Set();
+async function gemini(hist,{signal,onText,web=true,asked=''}){
+  const saved=String(store.get('qme_key','')).trim(),k=/^[A-Za-z0-9._\-]{20,}$/.test(saved)?saved:BUILTIN;
+  if(!k){setKey();throw{text:'Paste your Gemini key in the box, press Save key, then send again.'}}
+  const data={contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content},...(m.img?[{inline_data:{mime_type:'image/jpeg',data:m.img}}]:[]),...(m.audio?[{inline_data:{mime_type:'audio/wav',data:m.audio}}]:[])]}))};
+  let status;
+  const fresh=/news|today|latest|current|live|price|rate|weather|score|match|search|browse|who is|202\d|aaj|khabar|خبر|آج|تازہ|खबर|आज|ताज़ा/i.test(asked);
+  // quick model for normal chat, stronger model for code
+  const coding=/\b(code|game|html|css|python|javascript|website|script|program)\b|کوڈ|कोड/i.test(asked)||hist.some(m=>m.role==='assistant'&&m.content.includes('```'));
+  const quick=['gemini-3.5-flash-lite'],strong=['gemini-3.8-flash'];
+  const S=[{google_search:{}}],tries=[
+    ...(/https?:\/\//.test(asked)?[['gemini-3.8-flash',[{url_context:{}}]]]:[]),
+    ...(fresh?[['gemini-2.5-flash-lite',S],['gemini-3.8-flash',S]]:[]),
+    ...(coding?[strong,quick]:[quick,strong])];
+  const offline={system_instruction:{parts:[{text:'Live web search is not available for this reply. Do not present anything as current news. If asked for news, say you cannot check it now and give a https://news.google.com/search?q= link.'}]}};
+  for(const [model,tools] of tries){
+    const id=model+'+search';
+    if(tools===S&&dead.has(id))continue;
+    const base=tools?{...data,tools}:web?{...data,...offline}:data;
+    const low=model==='gemini-3.8-flash'?{generationConfig:{thinkingConfig:{thinkingLevel:'low'}}}:null;
+    const post=b=>fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':streamGenerateContent?alt=sse',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(b)});
+    let r=await post({...base,...low});
+    if(r.status===400&&low)r=await post(base);
+    status=r.status;
+    if(!r.ok){if(tools===S)dead.add(id);continue}
+    // show the answer piece by piece as it arrives
+    const reader=r.body.getReader(),dec=new TextDecoder();
+    let buf='',text='',src=[];
+    for(let done=false;!done;){
+      const part=await reader.read();done=part.done;
+      buf+=dec.decode(part.value,{stream:!done});
+      const lines=buf.split('\n');buf=done?'':lines.pop();
+      for(const line of lines){
+        if(!line.startsWith('data:'))continue;
+        const c=JSON.parse(line.slice(5)).candidates?.[0];
+        text+=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+        const g=c?.groundingMetadata?.groundingChunks;
+        if(g)src=g.slice(0,4).map(x=>x.web&&x.web.title+': '+x.web.uri).filter(Boolean);
+        if(text)onText({text});
+      }
+    }
+    if(text)return{text:text+(fresh&&!tools?'\n\nSearch this on Google: https://www.google.com/search?q='+encodeURIComponent(asked):'')+(src.length?'\n\nSources:\n'+src.join('\n'):'')};
+  }
+  if(status===400||status===401||status===403)store.set('qme_key',''),setKey();
+  throw{code:status===429?'rate_limited':'failed',text:status===429?'':status===200?'Google sent an empty reply. Ask in a different way.':status===400||status===401||status===403?'The API key was not accepted (error '+status+'). Make a new key and paste it in the box.':'No reply from Google (error '+status+'). Send again.'};
+}
+sample=gemini;ready=true;
+let cur=0,pic=null;
+const listKey=()=>key()+'_list';
+function save(){
+  const msgs=chat.slice(-40).map(({img,...m})=>m);
+  if(msgs.length){cur=cur||Date.now();const l=store.get(listKey(),[]).filter(c=>c.id!==cur);l.unshift({id:cur,title:msgs[0].content.slice(0,40),msgs});store.set(listKey(),l.slice(0,30))}
+  store.set(key(),msgs);store.set(key()+'_id',cur);showList();
+}
+function showList(find=''){
+  $('list').textContent='';
+  store.get(listKey(),[]).filter(c=>JSON.stringify(c.msgs).toLowerCase().includes(find.toLowerCase())).forEach(c=>{const b=document.createElement('button');b.textContent=c.title;if(c.id===cur)b.className='on';b.dir='auto';b.onclick=()=>{if(ctl)return;stopSpeak();chat=c.msgs.slice();cur=c.id;save();draw()};$('list').append(b)});
+}
+const start=t=>{q.value=t;q.focus()};
+const acts={new:()=>$('new').click(),search:()=>{const t=prompt('Search your chats');if(t!==null)showList(t)},library:()=>showList(),code:()=>start('Write code for: '),explore:()=>start('Search the web and tell me about: '),apps:()=>$('apps').showModal()};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=acts[b.dataset.a]);
+function setPic(p){pic=p;$('plus').innerHTML=p?'🖼✓':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}
+function busy(on){send.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'}
+async function addPic(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  setPic(c.toDataURL('image/jpeg',.85).split(',')[1]);
+}
+$('plus').onclick=()=>pic?setPic(null):$('file').click();
+$('file').onchange=e=>{addPic(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>addPic(e.clipboardData.files[0]));
+load();
+</script>
+</body>
+</html>
